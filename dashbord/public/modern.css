@@ -1,0 +1,218 @@
+/* modern.css v2 — بعد از panel.css (و در login.html) لود شود. به JS دست نمی‌زند. */
+
+/* ================= توکن‌ها: خنثی‌های خنک + یک طیف ایندیگو→بنفش =================
+   رنگ‌های تأکید با light-dark() در یک جا تعریف شده‌اند؛ برای عوض کردن رنگ کل سیستم
+   کافی است روی <html> این را بگذارید:  data-skin="emerald"  یا  data-skin="sunset"  */
+:root{
+  --bg:#f6f6fa;--card:#ffffff;--line:#e4e4ee;--text:#0e0e1b;--muted:#60607a;--head:#f0f0f6;
+  --radius:14px;
+  --shadow:0 1px 2px rgba(14,14,40,.05),0 10px 28px -18px rgba(14,14,40,.25);
+  --glass:color-mix(in srgb,var(--card) 76%,transparent);
+  --aur1:9%;--aur2:6%;--aur3:0%;
+  --side-w:248px;--head-h:64px;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]):not([data-theme="dark"]){
+    --bg:#07070c;--card:#101018;--line:#22222e;--text:#ececf5;--muted:#9494ab;--head:#171722;
+    --shadow:0 12px 32px -18px rgba(0,0,0,.85);--aur1:15%;--aur2:10%;--aur3:0%;color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#07070c;--card:#101018;--line:#22222e;--text:#ececf5;--muted:#9494ab;--head:#171722;
+  --shadow:0 12px 32px -18px rgba(0,0,0,.85);--aur1:15%;--aur2:10%;--aur3:0%;color-scheme:dark;
+}
+/* رنگ‌های تأکید و وضعیت (specificity بالا تا بلوک‌های قدیمی index.html را بزند) */
+:root:root:root{
+  --accent:light-dark(#4f46e5,#8b93ff);
+  --accent2:light-dark(#9333ea,#c08bff);
+  --on-accent:light-dark(#ffffff,#0a0a1c);
+  --accent-soft:color-mix(in srgb,var(--accent) 12%,var(--card));
+  --run:var(--accent);--run-bg:var(--accent-soft);
+  --ok:light-dark(#059669,#3ddc97);--ok-bg:color-mix(in srgb,var(--ok) 14%,var(--card));
+  --bad:light-dark(#e11d48,#ff6b8a);--bad-bg:color-mix(in srgb,var(--bad) 14%,var(--card));
+  --warn:light-dark(#b45309,#fbbf24);--warn-bg:color-mix(in srgb,var(--warn) 15%,var(--card));
+}
+:root:root:root[data-skin="emerald"]{--accent:light-dark(#047857,#34d399);--accent2:light-dark(#0e9f6e,#6ee7b7);--on-accent:light-dark(#fff,#04140d)}
+:root:root:root[data-skin="sunset"]{--accent:light-dark(#e11d48,#ff7a93);--accent2:light-dark(#f59e0b,#fbbf24);--on-accent:light-dark(#fff,#1a0710)}
+
+/* ================= پایه + پس‌زمینه‌ی aurora ================= */
+html{background:var(--bg)}
+body{background:transparent;font-size:14.5px;line-height:1.8;-webkit-font-smoothing:antialiased}
+html::before{
+  content:"";position:fixed;inset:-25%;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(45% 35% at 20% 0%,color-mix(in srgb,var(--accent) var(--aur1),transparent),transparent 72%),
+    radial-gradient(40% 30% at 90% 0%,color-mix(in srgb,var(--accent2) var(--aur2),transparent),transparent 72%),
+    radial-gradient(40% 36% at 60% 100%,color-mix(in srgb,var(--accent) var(--aur3),transparent),transparent 72%);
+  animation:drift 32s ease-in-out infinite alternate;
+}
+@keyframes drift{to{transform:translate3d(-4%,3%,0) scale(1.08)}}
+*{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--muted) 45%,transparent) transparent}
+::selection{background:color-mix(in srgb,var(--accent) 30%,transparent)}
+h2{font-size:21px;font-weight:800;letter-spacing:-.3px;margin-bottom:18px}
+h3{font-weight:700}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* ================= چیدمان: هدر و منوی افقی، هر دو بالای صفحه ================= */
+body:has(#nav) > header{
+  position:sticky;top:0;z-index:30;height:var(--head-h);
+  display:flex;flex-wrap:nowrap;align-items:center;gap:14px;padding:0 clamp(14px,2.4vw,32px);
+  background:var(--glass);backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);
+  border-bottom:1px solid color-mix(in srgb,var(--text) 9%,transparent);box-shadow:none;
+}
+header h1{display:flex;align-items:center;gap:12px;margin:0;margin-inline-end:auto;font-size:16px;font-weight:800;letter-spacing:-.2px;color:var(--text)}
+header h1::before{
+  content:"";width:32px;height:32px;border-radius:10px;flex:none;
+  background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 60%,var(--accent2)));
+  box-shadow:0 6px 18px -4px color-mix(in srgb,var(--accent) 65%,transparent),inset 0 1px 0 rgba(255,255,255,.35);
+}
+.tools{flex-wrap:nowrap;gap:8px}
+
+nav#nav{
+  position:sticky;top:var(--head-h);z-index:25;
+  display:flex;flex-direction:row;flex-wrap:nowrap;align-items:stretch;gap:4px;overflow-x:auto;overflow-y:hidden;
+  padding:0 clamp(10px,2.2vw,30px);
+  background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border:0;border-bottom:1px solid color-mix(in srgb,var(--text) 8%,transparent);box-shadow:none;
+  scrollbar-width:none;
+}
+nav#nav::-webkit-scrollbar{display:none}
+nav#nav button{
+  position:relative;flex:none;width:auto;white-space:nowrap;text-align:center;
+  margin:7px 0;padding:8px 16px;border:0;border-radius:10px;background:none;
+  color:var(--muted);font-weight:500;font-size:14px;transition:background .2s,color .2s;
+}
+nav#nav button:hover{background:color-mix(in srgb,var(--accent) 9%,transparent);color:var(--text)}
+nav#nav button.on{color:var(--accent);font-weight:700;background:var(--accent-soft)}
+nav#nav button.on::after{ /* نوار نوری زیر تب فعال */
+  content:"";position:absolute;inset-inline:14px;bottom:-8px;height:3px;border-radius:3px 3px 0 0;
+  background:linear-gradient(90deg,var(--accent),var(--accent2));box-shadow:0 0 12px var(--accent);
+}
+/* ترتیب تب‌ها: خلاصه، اجرا، اطلاعات دریافت‌شده، فایل‌ها، ابلاغیه‌ها، مجموعه کپچا، جزئیات فنی */
+nav#nav button[data-tab="overview"]{order:1}
+nav#nav button[data-tab="activity"]{order:2}
+nav#nav button[data-tab="history"]{order:3}
+nav#nav button[data-tab="records"]{order:4}
+nav#nav button[data-tab="files"]{order:5}
+nav#nav button[data-tab="notices"]{order:6}
+nav#nav button[data-tab="captchas"]{order:7}
+nav#nav button[data-tab="tech"]{order:8}
+nav#nav button[data-tab="captchas"]{margin-inline-start:14px}
+nav#nav button[data-tab="captchas"]::before{content:"";position:absolute;inset-inline-start:-10px;top:8px;bottom:8px;width:1px;background:var(--line)}
+
+body:has(#nav) > main{width:100%;max-width:1680px;margin-inline:auto;padding:clamp(16px,2.2vw,32px)}
+body:has(#nav) > main > *{animation:rise .55s cubic-bezier(.2,.7,.2,1) both}
+body:has(#nav) > main > *:nth-child(2){animation-delay:.06s}
+body:has(#nav) > main > *:nth-child(3){animation-delay:.12s}
+body:has(#nav) > main > *:nth-child(4){animation-delay:.18s}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+@media (max-width:760px){
+  body:has(#nav) > header{position:static;height:auto;flex-wrap:wrap;padding:10px 14px}
+  .tools{flex-wrap:wrap;width:100%}
+  nav#nav{top:0;padding:0 8px}
+}
+
+/* ================= دکمه‌ها ================= */
+.btn{position:relative;overflow:hidden;isolation:isolate;min-height:36px;padding:6px 15px;border-radius:11px;
+  font-weight:600;border:1px solid var(--line);background:color-mix(in srgb,var(--card) 80%,transparent);box-shadow:none;
+  transition:transform .15s,box-shadow .25s,border-color .2s,background .2s}
+.btn:hover{background:var(--accent-soft);border-color:color-mix(in srgb,var(--accent) 55%,var(--line));transform:translateY(-1px)}
+.btn:active{transform:translateY(0) scale(.98)}
+.btn.primary,.btn.on{
+  color:var(--on-accent);border-color:transparent;
+  background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 70%,var(--accent2)));
+  box-shadow:0 8px 20px -8px color-mix(in srgb,var(--accent) 80%,transparent);
+}
+.btn.primary:hover,.btn.on:hover{filter:brightness(1.08);box-shadow:0 12px 26px -8px color-mix(in srgb,var(--accent) 90%,transparent)}
+.btn.primary::after,.btn.on::after{ /* برق عبوری */
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.4) 50%,transparent 70%);
+  transform:translateX(120%);transition:transform .7s;
+}
+.btn.primary:hover::after,.btn.on:hover::after{transform:translateX(-120%)}
+.btn.danger{background:linear-gradient(135deg,var(--bad),color-mix(in srgb,var(--bad) 70%,#7a0018));color:#fff;border-color:transparent}
+select.theme-select{border-radius:11px;background:color-mix(in srgb,var(--card) 80%,transparent)}
+
+/* ================= نشان‌ها و وضعیت‌ها ================= */
+.badge{background:color-mix(in srgb,var(--accent) 10%,var(--card));color:var(--muted);border:1px solid var(--line)}
+.badge.live{border-color:color-mix(in srgb,var(--ok) 40%,transparent);box-shadow:0 0 16px -4px var(--ok)}
+.badge.bad{border-color:color-mix(in srgb,var(--bad) 40%,transparent)}
+.st-success,.st-failed,.st-running,.st-stopped{box-shadow:inset 0 0 0 1px color-mix(in srgb,currentColor 28%,transparent)}
+.st-running{box-shadow:inset 0 0 0 1px color-mix(in srgb,currentColor 28%,transparent),0 0 16px -3px currentColor}
+
+/* ================= کارت‌ها ================= */
+.card,.flow,.item,.runcard,.scroll{
+  background:color-mix(in srgb,var(--card) 82%,transparent);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  border:1px solid color-mix(in srgb,var(--text) 10%,transparent);border-radius:var(--radius);box-shadow:var(--shadow);
+}
+.cards .card{position:relative;overflow:hidden;padding:18px 20px;border-inline-start:1px solid color-mix(in srgb,var(--text) 10%,transparent);
+  transition:transform .25s cubic-bezier(.2,.7,.2,1),box-shadow .25s,border-color .25s}
+.cards .card::before{ /* هایلایت گرادیانی لبه‌ی بالا */
+  content:"";position:absolute;inset-inline:0;top:0;height:2px;
+  background:linear-gradient(90deg,var(--accent),var(--accent2));opacity:.75;
+}
+.cards .card::after{ /* درخشش گوشه */
+  content:"";position:absolute;width:120px;height:120px;inset-inline-end:-40px;top:-50px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(closest-side,color-mix(in srgb,var(--accent) 26%,transparent),transparent);opacity:0;transition:opacity .3s;
+}
+.cards .card:hover{transform:translateY(-4px);border-color:color-mix(in srgb,var(--accent) 45%,transparent);
+  box-shadow:0 18px 40px -18px color-mix(in srgb,var(--accent) 55%,transparent)}
+.cards .card:hover::after{opacity:1}
+.card .k{font-size:12.5px;color:var(--muted);font-weight:500}
+.card .v{margin-top:6px;font-size:23px;font-weight:800;letter-spacing:-.4px;
+  background:linear-gradient(100deg,var(--text) 40%,color-mix(in srgb,var(--accent) 75%,var(--text)));
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.cgrid .card::before,.cgrid .card::after{display:none}
+.cgrid .card:hover{transform:translateY(-3px)}
+
+.item,.runcard{transition:transform .2s,border-color .2s,box-shadow .25s}
+.item:hover,.runcard:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--accent) 40%,transparent);
+  box-shadow:0 14px 32px -18px color-mix(in srgb,var(--accent) 55%,transparent)}
+.runhead:hover{background:color-mix(in srgb,var(--accent) 7%,transparent)}
+
+/* ================= جدول‌ها ================= */
+.scroll{overflow-x:auto}
+th{background:color-mix(in srgb,var(--head) 90%,transparent);color:var(--muted);font-size:12.5px;font-weight:700;padding-block:12px}
+td{padding-block:12px}
+tbody tr{transition:background .15s,box-shadow .15s}
+tbody tr:hover{background:color-mix(in srgb,var(--accent) 8%,transparent);box-shadow:inset -3px 0 0 var(--accent)}
+
+/* ================= مسیر اجرای ایجنت ================= */
+.flow{padding:20px}
+.flow-bar{height:6px}
+.flow-bar i{background:linear-gradient(90deg,var(--accent),var(--accent2));box-shadow:0 0 12px var(--accent)}
+.flow-now{border-radius:12px}
+.rm-n.done .dot{background:linear-gradient(135deg,var(--ok),color-mix(in srgb,var(--ok) 70%,#000));border-color:transparent;box-shadow:0 0 14px -2px var(--ok)}
+.rm-n.active .dot{box-shadow:0 0 0 6px color-mix(in srgb,var(--run) 22%,transparent),0 0 22px var(--run)}
+.rm-band{border-radius:8px}
+
+/* ================= فرم، دیالوگ، کد ================= */
+.cform input,.sel,input[type=search]{border-radius:10px;background:color-mix(in srgb,var(--card) 85%,transparent)}
+input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent);outline:0}
+dialog{border-radius:20px;border:1px solid color-mix(in srgb,var(--text) 12%,transparent);
+  background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(24px);
+  box-shadow:0 40px 90px -20px rgba(0,0,0,.55),0 0 0 1px color-mix(in srgb,var(--accent) 12%,transparent)}
+dialog::backdrop{background:rgba(4,9,13,.6);backdrop-filter:blur(6px)}
+pre{background:#070c10;border:1px solid var(--line);border-radius:12px}
+
+/* ================= صفحه‌ی ورود ================= */
+form.box{position:relative;border-radius:24px;padding:32px;
+  background:color-mix(in srgb,var(--card) 74%,transparent);backdrop-filter:blur(22px) saturate(1.4);-webkit-backdrop-filter:blur(22px) saturate(1.4);
+  border:1px solid color-mix(in srgb,var(--text) 12%,transparent);
+  box-shadow:0 40px 90px -30px color-mix(in srgb,var(--accent) 55%,transparent);animation:rise .7s cubic-bezier(.2,.7,.2,1) both}
+form.box h1{font-size:22px;font-weight:800;
+  background:linear-gradient(100deg,var(--text),var(--accent));-webkit-background-clip:text;background-clip:text;color:transparent}
+form.box input{border-radius:12px;padding:10px 14px}
+form.box button{padding:11px;border-radius:12px;color:var(--on-accent);
+  background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 70%,var(--accent2)));
+  box-shadow:0 12px 26px -10px color-mix(in srgb,var(--accent) 85%,transparent);transition:transform .15s,filter .2s}
+form.box button:hover:not(:disabled){transform:translateY(-1px);filter:brightness(1.1)}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}.cform{flex-wrap:wrap}
+.cform input{flex:1 1 100%;min-width:9ch;font-size:16px}
+.cform .btn{flex:1 1 auto}

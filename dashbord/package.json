@@ -1,0 +1,17 @@
+{
+  "dependencies": {
+    "better-sqlite3": "^11.10.0",
+    "exceljs": "^4.4.0",
+    "express": "^4.22.3",
+    "vazirmatn": "^33.0.3"
+  },
+  "name": "movadian-dashboard",
+  "private": "true",
+  "engines": {
+    "node": ">=22 <23"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env dashboard-server.js",
+    "seed": "node seed-demo.js && node seed-runs.js && node seed-activity.js && node seed-captcha-images.js"
+  }
+}

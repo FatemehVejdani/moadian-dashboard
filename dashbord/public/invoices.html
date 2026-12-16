@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>صورتحساب‌های سامانه مودیان</title>
+<style>
+  @font-face { font-family: Vazirmatn; src: url(/fonts/Vazirmatn.woff2) format("woff2"); font-display: swap; }
+  :root { --bg:#f5f7fa; --card:#fff; --line:#e1e6ee; --ink:#1d2433; --mute:#6b7487; --accent:#2563eb; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:14px Tahoma, "Segoe UI", sans-serif; }
+  header { display:flex; justify-content:space-between; align-items:center; padding:14px 20px; background:var(--card); border-bottom:1px solid var(--line); }
+  h1 { font-size:17px; margin:0; }
+  #sync { color:var(--mute); font-size:12px; }
+  main { padding:16px 20px; }
+  .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:10px; margin-bottom:14px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:10px 14px; }
+  .card .l { color:var(--mute); font-size:12px; }
+  .card .v { font-size:18px; font-weight:bold; margin-top:4px; direction:ltr; text-align:right; }
+  .filters { display:flex; flex-wrap:wrap; gap:8px; align-items:end; background:var(--card); border:1px solid var(--line); border-radius:8px; padding:12px; margin-bottom:12px; }
+  .filters label { display:flex; flex-direction:column; gap:3px; font-size:12px; color:var(--mute); }
+  input, select, button { font:inherit; padding:6px 8px; border:1px solid var(--line); border-radius:6px; background:#fff; }
+  input[type=search] { min-width:230px; }
+  input.date { width:110px; direction:ltr; }
+  button { cursor:pointer; }
+  button.primary { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .wrap { overflow:auto; max-height:68vh; background:var(--card); border:1px solid var(--line); border-radius:8px; }
+  table { border-collapse:collapse; width:100%; white-space:nowrap; }
+  th, td { padding:7px 10px; border-bottom:1px solid var(--line); text-align:right; }
+  th { position:sticky; top:0; background:#eef2f8; cursor:pointer; user-select:none; z-index:1; }
+  td.num { direction:ltr; text-align:left; font-variant-numeric:tabular-nums; }
+  td.ltr { direction:ltr; text-align:right; }
+  tr:hover td { background:#f7faff; }
+
+  tr.gone td { color:#9aa3b5; text-decoration:line-through; }
+  .badge { padding:2px 8px; border-radius:10px; font-size:12px; }
+  .b-buy { background:#fff1e0; color:#9a5300; } .b-sell-internal { background:#e3f7e8; color:#17703a; } .b-sell-export { background:#e6efff; color:#1d4fb8; }
+  .pager { display:flex; gap:10px; align-items:center; justify-content:center; margin-top:12px; color:var(--mute); }
+  .empty { padding:40px; text-align:center; color:var(--mute); }
+</style>
+</head>
+<body>
+<header>
+  <h1>صورتحساب‌های سامانه مودیان</h1>
+  <span id="sync"></span>
+</header>
+<main>
+  <div class="cards" id="cards"></div>
+
+  <div class="filters">
+    <label>جستجو<input type="search" id="q" placeholder="شماره مالیاتی، نام یا شناسه طرف حساب، موضوع"></label>
+    <label>دوره<select id="period"></select></label>
+    <label>نوع<select id="kind"></select></label>
+    <label>وضعیت<select id="status"></select></label>
+    <label>از تاریخ<input class="date" id="from" placeholder="1405/03/01"></label>
+    <label>تا تاریخ<input class="date" id="to" placeholder="1405/03/31"></label>
+    <label>ردیف‌ها<select id="row">
+      <option value="active">فعال</option><option value="missing">حذف‌شده از سامانه</option><option value="all">همه</option></select></label>
+    <button id="reset">پاک کردن فیلترها</button>
+    <button id="xlsx" class="primary">دانلود اکسل</button>
+  </div>
+
+  <div class="wrap"><table><thead id="head"></thead><tbody id="body"></tbody></table></div>
+  <div class="pager">
+    <button id="prev">قبلی</button><span id="pinfo"></span><button id="next">بعدی</button>
+    <select id="size"><option>50</option><option>100</option><option>200</option></select>
+
+  </div>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const fmt = n => Number(n || 0).toLocaleString("en-US");
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+let META, sort = "issue_key", dir = "desc", page = 1;
+
+function params(withPaging = true) {
+  const p = new URLSearchParams();
+  for (const id of ["q", "period", "kind", "status", "from", "to", "row"]) if ($(id).value) p.set(id, $(id).value);
+  p.set("sort", sort); p.set("dir", dir);
+  if (withPaging) { p.set("page", page); p.set("size", $("size").value); }
+  return p;
+}
+
+function renderCards(summary) {
+  const sum = (kinds, f) => summary.filter(r => kinds.includes(r.kind)).reduce((s, r) => s + r[f], 0);
+  const buyVat = sum(["buy"], "vat"), sellVat = sum(["sell-internal", "sell-export"], "vat");
+  const cards = [
+    ["تعداد صورتحساب", fmt(summary.reduce((s, r) => s + r.n, 0))],
+    ["جمع خرید", fmt(sum(["buy"], "total"))],
+    ["جمع فروش", fmt(sum(["sell-internal", "sell-export"], "total"))],
+    ["مالیات خرید", fmt(buyVat)],
+    ["مالیات فروش", fmt(sellVat)],
+  ];
+  if (summary.some(r => r.kind === "buy") && summary.some(r => r.kind !== "buy"))
+    cards.push(["مالیات فروش منهای خرید", fmt(sellVat - buyVat)]);
+  $("cards").innerHTML = cards.map(([l, v]) => `<div class="card"><div class="l">${l}</div><div class="v">${v}</div></div>`).join("");
+}
+
+
+function renderTable(rows) {
+  $("head").innerHTML = "<tr>" + META.cols.map(c =>
+    `<th data-sort="${c.sort}">${c.title}${sort === c.sort ? (dir === "asc" ? " ▲" : " ▼") : ""}</th>`).join("") + "</tr>";
+  if (!rows.length) { $("body").innerHTML = `<tr><td class="empty" colspan="${META.cols.length}">موردی پیدا نشد</td></tr>`; return; }
+  const kindKey = Object.fromEntries(Object.entries(META.kinds).map(([k, v]) => [v, k]));
+  $("body").innerHTML = rows.map(r => `<tr class="${r.missing_since ? "gone" : ""}">` + META.cols.map(c => {
+    const v = r[c.key];
+    if (c.key === "kind") return `<td><span class="badge b-${kindKey[v]}">${esc(v)}</span></td>`;
+    if (c.num) return `<td class="num">${v == null ? "" : fmt(v)}</td>`;
+    if (["tax_id", "party_id", "party_eco", "ref_tax_id", "issue_date", "inserted_at"].includes(c.key)) return `<td class="ltr">${esc(v)}</td>`;
+    return `<td>${esc(v)}</td>`;
+  }).join("") + "</tr>").join("");
+}
+
+async function load() {
+  const r = await (await fetch("/api/inv/list?" + params())).json();
+  renderCards(r.summary); renderTable(r.rows);
+  const pages = Math.max(1, Math.ceil(r.count / r.size));
+  $("pinfo").textContent = `صفحه ${page} از ${pages} — ${fmt(r.count)} ردیف`;
+  $("prev").disabled = page <= 1; $("next").disabled = page >= pages;
+}
+
+function fill(id, items, allLabel) {
+  $(id).innerHTML = `<option value="">${allLabel}</option>` + items.map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join("");
+}
+
+(async () => {
+  META = await (await fetch("/api/inv/me")).json();
+  fill("period", META.periods.map(p => [p, p]), "همه‌ی دوره‌ها");
+  fill("kind", Object.entries(META.kinds), "همه");
+  fill("status", META.statuses.map(s => [s, s]), "همه");
+  $("sync").textContent = META.lastSync
+
+    ? "آخرین همگام‌سازی: " + new Date(META.lastSync).toLocaleString("fa-IR", { timeZone: "Asia/Tehran" }) : "هنوز همگام‌سازی نشده";
+
+  let timer;
+  const refresh = () => { page = 1; load(); };
+  $("q").addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(refresh, 300); });
+  for (const id of ["period", "kind", "status", "row", "size"]) $(id).addEventListener("change", refresh);
+  for (const id of ["from", "to"]) $(id).addEventListener("change", refresh);
+  $("reset").onclick = () => { for (const id of ["q", "period", "kind", "status", "from", "to"]) $(id).value = ""; $("row").value = "active"; refresh(); };
+  $("prev").onclick = () => { page--; load(); };
+  $("next").onclick = () => { page++; load(); };
+  $("xlsx").onclick = () => { location.href = "/api/inv/export.xlsx?" + params(false); };
+  $("head").addEventListener("click", e => {
+    const th = e.target.closest("th"); if (!th) return;
+    const s = th.dataset.sort;
+    if (sort === s) dir = dir === "asc" ? "desc" : "asc"; else { sort = s; dir = "desc"; }
+    page = 1; load();
+  });
+  load();
+})();
+</script>
+</body>
+</html>

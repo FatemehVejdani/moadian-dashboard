@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Movadian{% endblock %}
+{% block content %}
+<div class="container-fluid my-4" dir="rtl">
+  <div id="mv-box"></div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<style>#mv-box{--card:var(--app-surface);--line:var(--app-border);--text:var(--app-text);--muted:var(--app-muted);--accent:var(--app-primary)}</style>
+<script>
+(function () {
+  var f = window.fetch;
+  window.fetch = function (u, o) {
+    if (typeof u === "string" && u.indexOf("/api/") === 0) u = "/movadian" + u;
+    return f.call(this, u, o);
+  };
+})();
+</script>
+<script src="/movadian/static/clock-fix.js"></script>
+<script src="/movadian/static/labels.js"></script>
+<script src="/movadian/static/invoices-tab.js"></script>
+<script>
+(function () {
+  var box = document.getElementById("mv-box");
+  window.renderInvoices(box);
+  var t = setInterval(function () {
+    var h = box.firstElementChild;
+    if (!h || !h.shadowRoot) return;
+    var b = h.shadowRoot.querySelector('[data-a="xlsx"]');
+    if (b) { b.style.display = "none"; clearInterval(t); }
+  }, 300);
+  setTimeout(function () { clearInterval(t); }, 15000);
+})();
+</script>
+{% endblock %}

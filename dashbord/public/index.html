@@ -1,0 +1,1003 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title></title>
+<script>
+(function () {
+  try {
+    var saved = localStorage.getItem("dashboard-theme");
+    if (saved === "light" || saved === "dark" || saved === "system") {
+      document.documentElement.setAttribute("data-theme", saved);
+    } else {
+      document.documentElement.setAttribute("data-theme", "system");
+    }
+  } catch (_) {
+    document.documentElement.setAttribute("data-theme", "system");
+  }
+})();
+</script>
+<style>
+@font-face{font-family:Vazirmatn;src:url(/fonts/Vazirmatn.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{
+  --bg:#f3f5f9;--card:#fff;--line:#e3e8ef;--text:#1b2430;--muted:#667085;
+  --accent:#2563eb;--accent-soft:#e8f0fe;--on-accent:#fff;
+  --ok:#067647;--ok-bg:#dcfae6;--bad:#b42318;--bad-bg:#fee4e2;
+  --warn:#b54708;--warn-bg:#fef0c7;--run:#1d4ed8;--run-bg:#dbeafe;
+  --head:#f8fafc;--radius:14px;
+  --shadow:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.08);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]):not([data-theme="dark"]){
+    --bg:#0f141b;--card:#171e28;--line:#273140;--text:#e6ebf2;--muted:#93a0b4;
+    --accent:#5b9dff;--accent-soft:#1c2b45;--on-accent:#0b1220;
+    --ok:#47cd89;--ok-bg:#12352a;--bad:#f97066;--bad-bg:#40191a;
+    --warn:#fdb022;--warn-bg:#3d2d0c;--run:#84b6ff;--run-bg:#16294a;
+    --head:#1b2431;--shadow:none;
+  }
+}
+
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#101720;--card:#192330;--line:#2a3747;--text:#e8edf5;--muted:#a0aec0;
+  --accent:#78aaff;--accent-soft:#223651;--on-accent:#101827;
+  --ok:#55d69a;--ok-bg:#153b2e;--bad:#ff8178;--bad-bg:#482326;
+  --warn:#ffc15c;--warn-bg:#45340f;--run:#8bbaff;--run-bg:#1d3452;
+  --head:#202c3b;--shadow:0 1px 2px rgba(0,0,0,.18);
+}
+:root[data-theme="light"]{color-scheme:light}
+:root[data-theme="system"]{color-scheme:light}
+@media (prefers-color-scheme:dark){
+  :root[data-theme="system"]{color-scheme:dark}
+}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;font-family:Vazirmatn,Tahoma,sans-serif;font-size:15px;background:var(--bg);color:var(--text);line-height:1.8}
+a{color:var(--accent)}
+
+header{background:var(--card);border-bottom:1px solid var(--line);padding:14px 24px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+header h1{font-size:19px;font-weight:700;margin:0;margin-inline-end:auto}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+
+nav{position:sticky;top:0;z-index:10;display:flex;flex-wrap:nowrap;overflow-x:auto;gap:2px;padding:0 20px;background:var(--card);border-bottom:1px solid var(--line)}
+nav button{font:inherit;font-weight:500;white-space:nowrap;border:0;border-bottom:3px solid transparent;background:none;padding:12px 16px;border-radius:0;cursor:pointer;color:var(--muted);transition:color .15s,border-color .15s}
+nav button:hover{color:var(--text)}
+nav button.on{color:var(--accent);border-bottom-color:var(--accent);background:none}
+.invframe{width:100%;height:calc(100vh - 110px);border:0;display:block}
+nav button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+
+main{padding:24px;max-width:none;width:100%;margin:0}
+h2{font-size:18px;font-weight:700;margin:0 0 14px}
+h3{font-size:15px;font-weight:600;margin:16px 0 8px}
+
+.btn{font:inherit;font-size:13px;font-weight:500;border:1px solid var(--line);background:var(--card);color:var(--text);padding:6px 14px;border-radius:10px;cursor:pointer;text-decoration:none;display:inline-block;transition:background .15s,border-color .15s,filter .15s}
+.btn:hover{background:var(--accent-soft);border-color:var(--accent)}
+.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.danger{background:var(--bad);border-color:var(--bad);color:#fff}
+.btn.danger:hover{filter:brightness(1.1)}
+.btn:disabled{opacity:.45;cursor:default;filter:none}
+
+.badge{font-size:12px;font-weight:500;padding:3px 12px;border-radius:999px;background:var(--accent-soft);color:var(--muted)}
+.badge.live{background:var(--ok-bg);color:var(--ok)}
+.badge.live::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;margin-inline-end:6px;animation:pulse 1.6s infinite}
+.badge.bad{background:var(--bad-bg);color:var(--bad)}
+
+.st-success,.st-failed,.st-running,.st-stopped{display:inline-block;padding:1px 12px;border-radius:999px;font-size:13px;font-weight:600}
+.st-success{background:var(--ok-bg);color:var(--ok)}
+.st-failed{background:var(--bad-bg);color:var(--bad)}
+.st-stopped{background:var(--warn-bg);color:var(--warn)}
+.st-running{background:var(--run-bg);color:var(--run);animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.55}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)}
+.cards .card{border-inline-start:4px solid var(--accent)}
+.card .k{font-size:13px;color:var(--muted)}
+.card .v{font-size:21px;font-weight:700;margin-top:6px}
+
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);background:var(--card);box-shadow:var(--shadow)}
+table{width:100%;border-collapse:collapse;background:transparent;border:0}
+th,td{padding:10px 14px;border-bottom:1px solid var(--line);text-align:start;font-size:14px}
+th{background:var(--head);font-weight:600;font-size:13px;color:var(--muted);white-space:nowrap}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover{background:var(--accent-soft)}
+tr.click{cursor:pointer}
+
+.list{display:flex;flex-direction:column;gap:8px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;box-shadow:var(--shadow);transition:border-color .15s}
+.item:hover{border-color:var(--accent)}
+.item .time{font-size:12px;color:var(--muted);white-space:nowrap}
+.item .msg{flex:1;min-width:200px}
+
+.muted{color:var(--muted);font-size:13px;margin:10px 0}
+.err{color:var(--bad);background:var(--bad-bg);padding:8px 14px;border-radius:10px;margin:10px 0}
+.bar,.filter{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.check{display:inline-block;margin-bottom:14px;cursor:pointer}
+.check input{margin-inline-end:6px;accent-color:var(--accent)}
+td input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px;cursor:pointer}
+.more,.btn[onclick]{margin-top:2px}
+
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin-bottom:14px}
+.cimg{display:block;width:100%;max-height:120px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:8px;margin-bottom:10px}
+.cform{display:flex;gap:6px;margin:8px 0}
+.cform input{flex:1;min-width:0;font:inherit;padding:5px 10px;border:1px solid var(--line);border-radius:10px;direction:ltr;background:var(--card);color:var(--text)}
+.cform input:focus{outline:2px solid var(--accent);outline-offset:0}
+.small{font-size:12px;color:var(--muted)}
+
+pre{background:#101820;color:#e6edf3;padding:14px;border-radius:10px;overflow:auto;white-space:pre-wrap;max-height:60vh;direction:ltr;text-align:left;font-size:12px}
+
+dialog{width:min(900px,94vw);max-height:90vh;border:1px solid var(--line);border-radius:16px;padding:18px;overflow:auto;background:var(--card);color:var(--text);box-shadow:0 20px 50px rgba(0,0,0,.25);animation:pop .15s ease-out}
+dialog::backdrop{background:rgba(15,20,27,.55)}
+@keyframes pop{from{opacity:0;transform:scale(.97)}}
+.dhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;position:sticky;top:-18px;background:var(--card);padding:6px 0;z-index:1}
+.dhead strong{font-size:16px}
+.shot{max-width:100%;border:1px solid var(--line);border-radius:8px}
+
+@media (max-width:640px){
+  header{padding:12px 14px}
+  main{padding:14px}
+  nav{padding:0 8px}
+  th,td{padding:8px 10px}
+  .cards{grid-template-columns:1fr 1fr}
+  .card .v{font-size:17px}
+  .item{padding:10px}
+}
+.flow{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);margin-bottom:16px}
+.flow-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.flow-top strong{font-size:16px}
+.flow-cap{color:var(--muted);font-size:13px;margin-inline-end:auto}
+.flow-pct{font-size:13px;color:var(--muted)}
+.flow-bar{height:6px;border-radius:999px;background:var(--line);overflow:hidden;margin-bottom:14px}
+.flow-bar i{display:block;height:100%;width:0;background:var(--ok);border-radius:inherit;transition:width .4s}
+.flow-now{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:12px;font-weight:600;margin-bottom:16px;background:var(--run-bg);color:var(--run)}
+.flow-now.done{background:var(--ok-bg);color:var(--ok)}
+.flow-now.bad{background:var(--bad-bg);color:var(--bad)}
+.flow-now.idle{background:var(--head);color:var(--muted)}
+.flow-now .pulse{width:10px;height:10px;border-radius:50%;background:currentColor;flex:none;animation:pulse 1.4s infinite}
+
+.rm-scroll{overflow-x:auto;padding:4px 0 10px;scroll-behavior:smooth}
+.rm-track{display:inline-block;min-width:max-content}
+.rm-bands{display:flex;margin-bottom:14px}
+.rm-band{box-sizing:border-box;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 12px;border-radius:8px;font-size:12px;background:var(--head);color:var(--muted);border-inline-end:3px solid var(--card)}
+.rm-band b{font-weight:700;color:var(--text)}
+.rm-band.active{background:var(--run-bg);color:var(--run)}.rm-band.active b{color:var(--run)}
+.rm-band.done{background:var(--ok-bg);color:var(--ok)}.rm-band.done b{color:var(--ok)}
+.rm-band.bad{background:var(--bad-bg);color:var(--bad)}.rm-band.bad b{color:var(--bad)}
+
+.rm-nodes{display:flex}
+.rm-n{width:116px;flex:none;position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 6px}
+.rm-n::before{content:"";position:absolute;top:16px;inset-inline-start:-50%;width:100%;height:4px;border-radius:2px;background:var(--line)}
+.rm-n:first-child::before{display:none}
+.rm-n.done::before,.rm-n.active::before{background:var(--ok)}
+.rm-n.bad::before{background:var(--bad)}
+.rm-n .dot{position:relative;z-index:1;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--card);border:3px solid var(--line);color:var(--muted);font-weight:700;font-size:13px}
+.rm-n.dl .dot{border-radius:10px}
+.rm-n.done .dot{background:var(--ok);border-color:var(--ok);color:#fff}
+.rm-n.active .dot{background:var(--run-bg);border-color:var(--run);box-shadow:0 0 0 6px color-mix(in srgb,var(--run) 20%,transparent);animation:pulse 1.6s infinite}
+
+.rm-n.active .dot::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--run)}
+.rm-n.bad .dot{background:var(--bad);border-color:var(--bad);color:#fff}
+.rm-n .lbl{margin-top:10px;font-size:13px;font-weight:600;line-height:1.5;min-height:40px}
+.rm-n.pending .lbl{color:var(--muted);font-weight:500}
+.rm-n.active .lbl{color:var(--run)}
+.rm-n.bad .lbl{color:var(--bad)}
+.rm-bar{display:flex;align-items:flex-end;justify-content:center;height:44px;width:100%;margin-top:6px;border-bottom:1px solid var(--line)}
+.rm-bar i{display:block;width:22px;border-radius:6px 6px 0 0;background:var(--ok)}
+.rm-n.active .rm-bar i{background:var(--run)}
+.rm-n.bad .rm-bar i{background:var(--bad)}
+.rm-n.pending .rm-bar i{background:var(--muted)}
+.rm-n .tm{margin-top:4px;font-size:12px;font-weight:600;min-height:18px}
+.rm-n .sub{font-size:12px;color:var(--muted);min-height:18px}
+
+
+/* UI polish: consistent controls, calmer surfaces, and responsive spacing */
+body{min-height:100vh;letter-spacing:0;transition:background-color .18s ease,color .18s ease}
+header{position:relative;gap:14px;padding:16px clamp(14px,2.4vw,32px);box-shadow:0 2px 12px rgba(16,24,40,.035)}
+header h1{font-size:clamp(17px,1.5vw,21px);letter-spacing:-.25px}
+.tools{gap:8px}
+nav{scrollbar-width:thin;box-shadow:0 2px 8px rgba(16,24,40,.025)}
+nav button{padding:13px 17px;border-bottom-width:3px}
+main{max-width:1600px;margin-inline:auto;padding:clamp(16px,2.2vw,32px)}
+h2{font-size:19px;letter-spacing:-.2px;margin-bottom:18px}
+.card,.flow,.scroll,.item{box-shadow:var(--shadow)}
+.card{padding:19px;border-radius:16px;transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease}
+.cards .card:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--line));box-shadow:0 5px 18px rgba(16,24,40,.06)}
+.card .v{line-height:1.55;overflow-wrap:anywhere}
+.btn{min-height:36px;padding:6px 13px;border-radius:10px;font-weight:600}
+.btn:active{transform:translateY(1px)}
+input,select,textarea{font:inherit}
+select.theme-select{min-height:36px;max-width:150px;padding:5px 30px 5px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);cursor:pointer}
+select.theme-select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.badge{padding:4px 11px}
+.scroll{border-radius:14px}
+th{padding-block:12px}
+td{padding-block:12px}
+tbody tr{transition:background-color .12s ease}
+.item{padding:12px 15px}
+.flow{padding:18px;border-radius:16px}
+.cimg{max-height:150px}
+dialog{backdrop-filter:blur(8px)}
+@media (max-width:640px){
+  header{align-items:flex-start}
+  header h1{width:100%;margin:0}
+  .tools{width:100%;gap:7px}
+  .tools .theme-select{flex:1;min-width:115px}
+  main{padding:14px 12px}
+  .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .card{padding:13px;border-radius:13px;min-width:0}
+  .card .v{font-size:15px;overflow-wrap:anywhere}
+  .card .k{font-size:12px}
+  nav button{padding:11px 13px}
+  .item .msg{min-width:100%}
+}
+@media (max-width:380px){
+  .cards{grid-template-columns:1fr}
+}
+@media (prefers-color-scheme:dark){
+  :root[data-theme="system"]{color-scheme:dark}
+}
+@media (prefers-reduced-motion:reduce){
+  body,.card,.btn,tbody tr{transition:none!important}
+}
+
+</style>
+<script src="/clock-fix.js"></script>
+<script src="/labels.js"></script>
+<link rel="stylesheet" href="/panel.css">
+<link rel="stylesheet" href="/modern.css">
+<script src="/captcha-enter.js"></script>
+</head>
+<body>
+<header>
+  <h1 id="title"></h1>
+
+  <div class="tools" id="tools"></div>
+</header>
+<nav id="nav"></nav>
+<main id="main"></main>
+<dialog id="viewer">
+  <div class="dhead"><strong id="viewerTitle"></strong><button class="btn" id="viewerClose"></button></div>
+  <div id="viewerBody"></div>
+</dialog>
+<script>
+const L = window.LABELS;
+const nf = n => Number(n).toLocaleString("fa-IR");
+const state = { role: "viewer", tab: "overview", run: null, summary: null, techSub: "steps" };
+const main = document.getElementById("main");
+
+// ---------- helpers ----------
+function h(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (k === "class") e.className = v;
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else if (v === true) e.setAttribute(k, "");
+    else if (v !== false && v != null) e.setAttribute(k, v);
+  }
+  for (const c of kids.flat()) {
+    if (c == null || c === false) continue;
+    e.append(c.nodeType ? c : document.createTextNode(String(c)));
+  }
+  return e;
+}
+
+async function api(url, opt = {}) {
+  const init = { method: opt.method || "GET", headers: {} };
+
+  if (opt.body !== undefined) {
+    init.headers["Content-Type"] = "application/json";
+    init.body = JSON.stringify(opt.body);
+  }
+  const r = await fetch(url, init);
+  if (r.status === 401) { location.href = "/login.html"; throw new Error("401"); }
+  let data = null;
+  try { data = await r.json(); } catch {}
+  if (!r.ok) throw new Error((data && data.error) || r.status);
+  return data;
+}
+
+const fmt = iso => (iso ? new Date(iso).toLocaleString("fa-IR") : "-");
+
+function duration(run) {
+  if (!run.finished_at) return "-";
+  const secs = Math.max(0, Math.round((new Date(run.finished_at) - new Date(run.started_at)) / 1000));
+  if (secs < 60) return `${nf(secs)} ${L.sec}`;
+  const m = Math.floor(secs / 60), r = secs % 60;
+  return `${nf(m)} ${L.min}` + (r ? ` ${nf(r)} ${L.sec}` : "");
+}
+
+const statusEl = s => h("span", { class: "st-" + s }, L.status[s] || s);
+
+function sentence(code, paramsText) {
+  let p = {};
+  try { p = JSON.parse(paramsText) || {}; } catch {}
+  const f = L.events[code];
+  return f ? f(p, nf) : code;
+}
+async function logout() {
+  try { await api("/api/logout", { method: "POST" }); } catch {}
+  location.href = "/login.html";
+}
+
+// Generic list with a "show more" button (cursor = last id).
+async function paged(box, o) {
+
+  const limit = o.limit || 30;
+  const holder = o.head
+    ? h("table", {}, h("thead", {}, h("tr", {}, o.head.map(t => h("th", {}, t)))), h("tbody"))
+    : h("div", { class: "list" });
+  const target = o.head ? holder.querySelector("tbody") : holder;
+  const note = h("div", { class: "muted" });
+  const more = h("button", { class: "btn", hidden: true, onclick: () => load() }, L.showMore);
+  box.append(h("div", { class: "scroll" }, holder), more, note);
+  let before = null, first = true;
+  async function load() {
+    more.disabled = true;
+    try {
+      const rows = await api(o.url(before, limit));
+      if (rows.length) before = rows[rows.length - 1].id;
+      if (first && !rows.length) { holder.hidden = true; note.textContent = o.empty; }
+      rows.forEach(r => target.append(o.row(r)));
+      more.hidden = rows.length < limit;
+      if (!first && rows.length < limit) note.textContent = L.noMore;
+      first = false;
+    } catch (e) {
+      note.textContent = L.loadError + e.message;
+    }
+    more.disabled = false;
+  }
+  await load();
+}
+
+// ---------- overview ----------
+function card(label, value) {
+  return h("div", { class: "card" }, h("div", { class: "k" }, label), h("div", { class: "v" }, value));
+}
+
+// ---------- agent flow (admin only) ----------
+const FETCH_P = ["fetch_page"];
+const FETCH_X = ["fetch_download", "fetch_downloaded", "fetch_skipped"];
+const FETCH_DONE = ["fetch_downloaded", "fetch_skipped"];
+const PHASES = ["login", "notices", "file", "fetch", "save"];
+const FLOW = [
+  { key: "open", ph: "login", codes: ["session_check", "session_expired", "site_opening", "site_loaded", "site_slow"], done: ["site_loaded"] },
+  { key: "captcha", ph: "login", codes: ["captcha_reading"] },
+  { key: "form", ph: "login", codes: ["form_filling"] },
+  { key: "login", ph: "login", codes: ["login_attempt", "login_rejected", "cooldown", "login_success"], done: ["login_success"] },
+  { key: "otp", ph: "login", codes: ["otp_waiting", "otp_received", "otp_done", "otp_skipped"], done: ["otp_done", "otp_skipped"] },
+  { key: "n_open", ph: "notices", codes: ["notice_open"] },
+  { key: "n_list", ph: "notices", codes: ["notice_list"], done: ["notice_list"] },
+  { key: "n_text", ph: "notices", codes: ["notice_content_none", "notice_content_dry", "notice_content_start", "notice_content_done"], done: ["notice_content_none", "notice_content_dry", "notice_content_done"] },
+  { key: "file", ph: "file", codes: ["fetch_counter", "fetch_enter_file"] },
+  { key: "menu", ph: "file", codes: ["fetch_menu"] },
+  { key: "buy_p", ph: "fetch", type: "buy", codes: FETCH_P },
+  { key: "buy_x", ph: "fetch", type: "buy", codes: FETCH_X, done: FETCH_DONE },
+  { key: "sin_p", ph: "fetch", type: "sell-internal", codes: FETCH_P },
+  { key: "sin_x", ph: "fetch", type: "sell-internal", codes: FETCH_X, done: FETCH_DONE },
+  { key: "sex_p", ph: "fetch", type: "sell-export", codes: FETCH_P },
+  { key: "sex_x", ph: "fetch", type: "sell-export", codes: FETCH_X, done: FETCH_DONE },
+  { key: "save", ph: "save", codes: ["import_start", "import_done"], done: ["import_done"] },
+  { key: "refresh", ph: "save", codes: [] },
+];
+const SAVE_I = FLOW.findIndex(s => s.key === "save");
+const REFRESH_I = FLOW.length - 1;
+const flowMeta = { run: null, sync: null, err: false, loading: false };
+let flowBusy = false;
+
+function parseP(t) { try { return JSON.parse(t) || {}; } catch { return {}; } }
+
+function loadFlowMeta(id) {
+  if (flowMeta.loading) return;
+  flowMeta.loading = true;
+  api("/api/inv/meta")
+    .then(m => { flowMeta.sync = m.lastSync; flowMeta.err = false; })
+
+    .catch(() => { flowMeta.sync = null; flowMeta.err = true; })
+    .finally(() => { flowMeta.run = id; flowMeta.loading = false; flowRefresh(); });
+}
+
+let flowLastKey = "";
+const NODE_W = 116;
+
+function fmtSec(ms) {
+  const s = Math.round(ms / 1000);
+  if (s < 1) return "";
+  if (s < 60) return `${nf(s)} ${L.sec}`;
+  const m = Math.floor(s / 60), r = s % 60;
+  return `${nf(m)} ${L.min}` + (r ? ` ${nf(r)} ${L.sec}` : "");
+}
+
+// Notices phase: optional steps (old runs have none), failure display, saved-session login.
+function applyOptional(items, events, cur, run) {
+  const N = (L.flow && L.flow.nsub) || {};
+  const nIdx = FLOW.map((s, i) => (s.ph === "notices" ? i : -1)).filter(i => i >= 0);
+  if (!nIdx.length) return;
+  const lastN = nIdx[nIdx.length - 1];
+  const evOf = i => events.filter(e => FLOW[i].codes.includes(e.code));
+  const hasEv = nIdx.map(i => evOf(i).length > 0);
+  const failed = events.some(e => e.code === "notices_failed");
+  const maxEv = nIdx.reduce((m, i, k) => (hasEv[k] ? i : m), -1);
+
+  if (events.some(e => e.code === "login_success" && parseP(e.detail).reused)) {
+    FLOW.forEach((s, i) => { if (s.key === "captcha" || s.key === "form") items[i].cls = "skip"; });
+  }
+
+  if (!hasEv.some(Boolean) && !failed) {
+    if (cur > lastN) nIdx.forEach(i => { items[i].cls = "skip"; });
+    return;
+  }
+
+  const doneOf = i => events.some(e => (FLOW[i].done || []).includes(e.code));
+  let failIdx = -1;
+  if (failed) {
+    const fi = nIdx.find(i => !(i < maxEv || doneOf(i)));
+    failIdx = fi === undefined ? -1 : fi;
+  }
+  nIdx.forEach((i, k) => {
+    if (failIdx >= 0) {
+      if (i < failIdx) items[i].cls = "done";
+      else if (i === failIdx) { items[i].cls = "bad"; items[i].sub = N.failed || ""; }
+      else items[i].cls = "skip";
+      return;
+    }
+    if (!hasEv[k] && i > maxEv && cur > i) items[i].cls = "skip";
+  });
+
+  nIdx.forEach(i => {
+    if (items[i].cls === "bad" || items[i].cls === "skip") return;
+    const a = evOf(i);
+    if (!a.length) return;
+    const e = a[a.length - 1];
+    const p = parseP(e.detail);
+    if (e.code === "notice_list" && N.list) items[i].sub = N.list(p, nf);
+    else if (e.code === "notice_content_none") items[i].sub = N.none || "";
+    else if (e.code === "notice_content_dry" && N.dry) items[i].sub = N.dry(p, nf);
+    else if (e.code === "notice_content_start" && N.start) items[i].sub = N.start(p, nf);
+    else if (e.code === "notice_content_done" && N.done) items[i].sub = N.done(p, nf);
+  });
+}
+
+function flowItems(events, run) {
+  const mapped = [];
+  for (const ev of events) {
+    const p = parseP(ev.detail);
+    const i = FLOW.findIndex(s => s.codes.includes(ev.code) && (!s.type || p.type === s.type));
+    if (i >= 0) mapped.push({ ev, i, t: new Date(ev.ts).getTime() });
+  }
+  const cur = mapped.length ? mapped[mapped.length - 1].i : -1;
+  const last = mapped.length ? mapped[mapped.length - 1].ev : null;
+  const items = FLOW.map((s, i) => ({ cls: i < cur ? "done" : "pending", sub: "", ms: 0 }));
+  mapped.forEach((m, k) => {
+    const end = k + 1 < mapped.length ? mapped[k + 1].t : (run.status === "running" ? Date.now() : m.t);
+    const d = end - m.t;
+    if (d > 0 && d < 3 * 3600 * 1000) items[m.i].ms += d;
+  });
+  FLOW.forEach((s, i) => {
+    if (s.codes !== FETCH_X) return;
+    const d = events.filter(e => e.code === "fetch_downloaded" && parseP(e.detail).type === s.type).pop();
+    if (d) items[i].sub = L.flow.rows(nf(parseP(d.detail).rows));
+  });
+  if (cur >= 0) {
+
+    const finished = !!FLOW[cur].done && FLOW[cur].done.includes(last.code);
+    items[cur].cls = finished ? "done" : "active";
+  }
+  let now = cur >= 0 ? sentence(last.code, last.detail) : L.flow.none;
+  let tone = run.status === "running" ? "" : "idle";
+  const st = run.status;
+  if (st === "failed" || st === "stopped") {
+    const k = Math.max(cur, 0);
+    items[k].cls = "bad";
+    items[k].sub = L.status[st] || st;
+    now = L.status[st] || st;
+    tone = "bad";
+  }
+  if (st === "success" && cur === SAVE_I) {
+    items[SAVE_I].cls = "done";
+    if (flowMeta.run === run.id) {
+      items[REFRESH_I].cls = flowMeta.err ? "bad" : "done";
+      items[REFRESH_I].sub = flowMeta.err ? L.flow.readFail : (flowMeta.sync ? fmt(flowMeta.sync) : "");
+      now = flowMeta.err ? L.flow.readFail : L.flow.finished;
+      tone = flowMeta.err ? "bad" : "done";
+    } else {
+      items[REFRESH_I].cls = "active";
+      now = L.flow.reading;
+      tone = "";
+      loadFlowMeta(run.id);
+    }
+  }
+  const OI = FLOW.findIndex(s => s.key === "otp"); if (OI >= 0 && cur > OI && !events.some(e => FLOW[OI].codes.includes(e.code))) items[OI].cls = "skip";
+  applyOptional(items, events, cur, run);
+  return { items, now, tone };
+}
+
+async function flowRefresh() {
+  if (!document.getElementById("flow-phases") || flowBusy) return;
+
+  flowBusy = true;
+  try {
+    const s = await api("/api/summary");
+    let res = { items: FLOW.map(() => ({ cls: "pending", sub: "", ms: 0 })), now: L.flow.none, tone: "idle" };
+    let caption = "";
+    if (s.lastRun) {
+      const d = await api(`/api/runs/${s.lastRun.id}`);
+      const events = d.steps.filter(x => x.kind === "activity")
+        .map(x => ({ code: x.step, detail: x.detail, ts: x.ts }))
+        .sort((a, b) => new Date(a.ts) - new Date(b.ts));
+      const run = { id: s.lastRun.id, status: (d.run && d.run.status) || s.lastRun.status };
+      res = flowItems(events, run);
+      caption = `${s.running ? L.flow.running : L.flow.last} · ${L.activity.run} ${nf(run.id)}`;
+    }
+    const track = document.getElementById("flow-phases");
+    if (!track) return;
+    const { items, now, tone } = res;
+    const doneN = items.filter(x => x.cls === "done").length;
+    const totalN = Math.max(1, items.filter(x => x.cls !== "skip").length);
+    document.getElementById("flow-cap").textContent = caption;
+    document.getElementById("flow-pct").textContent = L.flow.progress(nf(doneN), nf(totalN));
+    document.getElementById("flow-bar").style.width = Math.round(doneN * 100 / totalN) + "%";
+    const nowEl = document.getElementById("flow-now");
+    nowEl.className = "flow-now " + tone;
+    nowEl.replaceChildren(...[tone === "" ? h("span", { class: "pulse" }) : null, document.createTextNode(now)].filter(Boolean));
+
+    const maxMs = Math.max(1, ...items.map(x => x.ms));
+    const bands = PHASES.map(ph => {
+      const idx = FLOW.map((x, i) => i).filter(i => FLOW[i].ph === ph && items[i].cls !== "skip");
+      if (!idx.length) return null; const n = idx.filter(i => items[i].cls === "done").length;
+      const cls = idx.some(i => items[i].cls === "bad") ? "bad"
+        : idx.some(i => items[i].cls === "active") ? "active"
+        : n === idx.length ? "done" : "";
+
+      return h("div", { class: "rm-band " + cls, style: `flex:${idx.length}` },
+        h("b", {}, L.flow.ph[ph]), h("span", {}, `${nf(n)}/${nf(idx.length)}`));
+    });
+    const nodes = items.map((it, i) => { if (it.cls === "skip") return null;
+      const k = FLOW[i].key;
+      const hp = it.ms ? Math.max(8, Math.round(it.ms * 100 / maxMs)) : 0;
+      return h("div", { class: `rm-n ${it.cls}${k.endsWith("_x") ? " dl" : ""}`, "data-i": i },
+        h("div", { class: "dot" }, it.cls === "done" ? "✓" : it.cls === "bad" ? "!" : it.cls === "active" ? "" : nf(i + 1)),
+        h("div", { class: "lbl" }, L.flow.st[k]),
+        h("div", { class: "rm-bar" }, hp ? h("i", { style: `height:${hp}%` }) : null),
+        h("div", { class: "tm" }, it.ms ? fmtSec(it.ms) : ""),
+        h("div", { class: "sub" }, it.sub));
+    });
+    track.replaceChildren(h("div", { class: "rm-bands" }, bands), h("div", { class: "rm-nodes" }, nodes));
+
+    const f = items.findIndex(x => x.cls === "active" || x.cls === "bad");
+    const key = (s.lastRun ? s.lastRun.id : 0) + ":" + f;
+    if (f >= 0 && key !== flowLastKey) {
+      flowLastKey = key;
+      const el = track.querySelector(`[data-i="${f}"]`);
+      if (el) el.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
+    }
+  } catch {} finally { flowBusy = false; }
+}
+
+function flowBox() {
+  const scrollBy = d => () => { const sc = document.getElementById("flow-scroll"); if (sc) sc.scrollBy({ left: d, behavior: "smooth" }); };
+  return h("section", { class: "flow" },
+    h("div", { class: "flow-top" },
+      h("strong", {}, L.flow.title),
+      h("span", { class: "flow-cap", id: "flow-cap" }),
+      h("span", { class: "flow-pct", id: "flow-pct" }),
+
+      h("button", { class: "btn", onclick: scrollBy(300) }, "→"),
+      h("button", { class: "btn", onclick: scrollBy(-300) }, "←")),
+    h("div", { class: "flow-bar" }, h("i", { id: "flow-bar" })),
+    h("div", { class: "flow-now idle", id: "flow-now" }),
+    h("div", { class: "rm-scroll", id: "flow-scroll" }, h("div", { class: "rm-track", id: "flow-phases" })));
+}
+
+async function tabOverview(box) {
+  const s = await api("/api/summary");
+  state.summary = s;
+  const S = L.summary;
+  const okOf = c => S.okOf(nf(c.ok), nf(c.runs));
+  box.replaceChildren(...(state.role === "admin" ? [flowBox()] : []), h("div", { class: "cards" },
+    card(S.lastLogin, s.lastSuccess ? fmt(s.lastSuccess.finished_at || s.lastSuccess.started_at) : S.none),
+    card(S.lastRun, s.lastRun ? [statusEl(s.lastRun.status), " ", h("span", { class: "small" }, fmt(s.lastRun.started_at))] : L.history.empty),
+    card(S.today, okOf(s.today)),
+    card(S.week, okOf(s.week)),
+    card(S.pending, nf(s.pendingRecords))
+  ));
+  if (state.role === "admin") flowRefresh();
+}
+
+// ---------- activity ----------
+function feedRow(ts, runId, code, params, link) {
+  return h("div", { class: "item" },
+    h("span", { class: "time" }, fmt(ts)),
+    h("span", { class: "msg" }, sentence(code, params)),
+    link ? h("a", { href: "#", onclick: e => { e.preventDefault(); state.run = runId; show("activity"); } }, `${L.activity.run} ${nf(runId)}`) : null
+  );
+}
+
+async function tabActivity(box) {
+  box.append(h("h2", {}, L.activity.title));
+  if (state.run) {
+    box.append(h("div", { class: "filter" },
+      L.activity.filtered(nf(state.run)),
+      h("button", { class: "btn", onclick: () => { state.run = null; show("activity"); } }, L.activity.showAll)));
+    const d = await api(`/api/runs/${state.run}`);
+    const items = d.steps.filter(x => x.kind === "activity");
+    if (!items.length) { box.append(h("div", { class: "muted" }, L.activity.empty)); return; }
+
+    box.append(h("div", { class: "list" }, items.map(x => feedRow(x.ts, state.run, x.step, x.detail, false))));
+    return;
+  }
+  await paged(box, {
+    url: (b, l) => `/api/activity?limit=${l}${b ? `&before=${b}` : ""}`,
+    row: r => feedRow(r.ts, r.run_id, r.code, r.params, true),
+    empty: L.activity.empty,
+  });
+}
+
+// ---------- history ----------
+async function tabHistory(box) {
+  box.append(h("h2", {}, L.history.title));
+  await paged(box, {
+    url: (b, l) => `/api/runs?limit=${l}${b ? `&before=${b}` : ""}`,
+    head: L.history.cols,
+    empty: L.history.empty,
+    row: r => h("tr", { class: "click", onclick: () => { state.run = r.id; show("activity"); } },
+      h("td", {}, nf(r.id)),
+      h("td", {}, fmt(r.started_at)),
+      h("td", {}, statusEl(r.status)),
+      h("td", {}, duration(r)),
+      h("td", {}, nf(r.attempts))),
+  });
+}
+
+// ---------- records ----------
+function recRow(r) {
+  const chk = h("input", { type: "checkbox", checked: !!r.exported_to_shaygan });
+  chk.addEventListener("change", async () => {
+    try {
+      await api(`/api/records/${r.id}/exported`, { method: "POST", body: { value: chk.checked } });
+
+    } catch (e) {
+      chk.checked = !chk.checked;
+      alert(L.loadError + e.message);
+    }
+  });
+  return h("tr", {},
+    h("td", { dir: "auto" }, r.field_name),
+    h("td", { dir: "auto" }, r.field_value),
+    h("td", {}, fmt(r.created_at)),
+    h("td", {}, chk));
+}
+
+async function tabRecords(box) { await window.renderInvoices(box); }
+
+async function tabRecordsOld(box) {
+  box.append(h("h2", {}, L.records.title));
+  let pending = false;
+  const holder = h("div");
+  const chk = h("input", { type: "checkbox" });
+  chk.addEventListener("change", () => { pending = chk.checked; reload(); });
+  box.append(h("label", { class: "check" }, chk, " ", L.records.onlyPending), holder);
+  async function reload() {
+    holder.replaceChildren();
+    await paged(holder, {
+      url: (b, l) => `/api/records?limit=${l}${pending ? "&pending=1" : ""}${b ? `&before=${b}` : ""}`,
+      head: L.records.cols, row: recRow, empty: L.records.empty, limit: 100,
+    });
+  }
+  await reload();
+}
+
+// ---------- files ----------
+function previewNodes(p) {
+  if (p.type === "table") {
+
+    return p.sheets.flatMap(s => [
+      h("h3", {}, `${L.files.sheet}: ${s.name}`),
+      h("div", { class: "scroll" }, h("table", {}, h("tbody", {},
+        s.rows.map((r, i) => h("tr", {}, r.map(c => h(i === 0 ? "th" : "td", { dir: "auto" }, c))))))),
+      s.truncated ? h("div", { class: "muted" }, L.files.truncated) : null,
+    ]);
+  }
+  if (p.type === "image") return [h("img", { class: "shot", src: p.url, alt: "" })];
+  return [h("pre", { dir: "auto" }, p.text), p.truncated ? h("div", { class: "muted" }, L.files.truncated) : null];
+}
+
+// Label like "inv:buy" is shown with its Persian name; other labels stay as they are.
+function fileTitle(f) {
+  const m = /^inv:(.+)$/.exec(f.label || "");
+  return m ? (L.files.inv[m[1]] || m[1]) : (f.label || "");
+}
+
+async function openFile(f) {
+  const dlg = document.getElementById("viewer");
+  const body = document.getElementById("viewerBody");
+  document.getElementById("viewerTitle").textContent = fileTitle(f) || L.files.kinds[f.kind];
+  body.replaceChildren(h("div", { class: "muted" }, L.loading));
+  dlg.showModal();
+  try {
+    const p = await api(`/api/files/${f.id}/preview`);
+    body.replaceChildren(...previewNodes(p).filter(Boolean));
+  } catch (e) {
+    body.replaceChildren(h("div", { class: "err" }, L.files.previewError + e.message));
+  }
+}
+
+function fileRow(f) {
+  return h("div", { class: "item" },
+    h("strong", {}, fileTitle(f) || L.files.kinds[f.kind] || f.kind),
+    h("span", { class: "msg", dir: "auto" }, ""),
+    h("span", { class: "small" }, `${L.files.run} ${nf(f.run_id)}`),
+    h("span", { class: "time" }, fmt(f.created_at)),
+    h("button", { class: "btn", onclick: () => openFile(f) }, L.files.view),
+
+    h("a", { class: "btn", href: `/files/${f.id}/download` }, L.files.download));
+}
+
+async function tabFiles(box) {
+  box.append(h("h2", {}, L.files.title));
+  let kind = "";
+  const holder = h("div");
+  const opts = [["", L.files.filterAll], ["excel", L.files.kinds.excel],
+    ...(state.role === "admin" ? [["screenshot", L.files.kinds.screenshot], ["dump", L.files.kinds.dump]] : [])];
+  const btns = opts.map(([k, t]) => h("button", {
+    class: "btn" + (k === kind ? " on" : ""),
+    onclick: () => { kind = k; btns.forEach((b, i) => b.classList.toggle("on", opts[i][0] === k)); reload(); },
+  }, t));
+  box.append(h("div", { class: "bar" }, btns), holder);
+  async function reload() {
+    holder.replaceChildren();
+    await paged(holder, {
+      url: (b, l) => `/api/files?limit=${l}${kind ? `&kind=${kind}` : ""}${b ? `&before=${b}` : ""}`,
+      row: fileRow, empty: L.files.empty,
+    });
+  }
+  await reload();
+}
+
+// ---------- captchas (admin) ----------
+function captchaCard(c) {
+  const C = L.captchas;
+  const input = h("input", { type: "text", maxlength: "32", placeholder: C.placeholder, value: c.label || "" });
+  const src = h("div", { class: "small" }, c.label ? (C.source[c.label_source] || "") : C.noLabel);
+  const msg = h("span", { class: "small" });
+  async function send(text) {
+    try {
+
+      await api(`/api/captchas/${c.id}/label`, { method: "POST", body: { label: text } });
+      src.textContent = text ? C.source.manual : C.noLabel;
+      msg.textContent = C.saved;
+    } catch (e) { msg.textContent = L.loadError + e.message; }
+  }
+  return h("div", { class: "card" },
+    h("img", { class: "cimg", src: `/api/captchas/${c.id}/image`, alt: "" }),
+    h("div", { class: "cform" }, input,
+      h("button", { class: "btn primary", onclick: () => send(input.value) }, C.save),
+      h("button", { class: "btn", onclick: () => { input.value = ""; send(""); } }, C.clear)),
+    src, msg,
+    h("div", { class: "small", dir: "ltr" }, `${C.ocrGuess}: ${(c.ocr_candidates || []).join(", ")}`),
+    h("div", { class: "small", dir: "ltr" }, `${C.attempts}: `,
+      (c.attempts || []).map(a => `${a.candidate} (${C[a.result]})`).join(", ")));
+}
+
+async function tabCaptchas(box) {
+  const C = L.captchas;
+  box.append(h("h2", {}, C.title));
+  const stats = h("div", { class: "muted" });
+  api("/api/captchas/stats").then(s => { stats.textContent = C.stats(s); }).catch(() => {});
+  let mode = "";
+  const holder = h("div");
+  const opts = [["", C.filterAll], ["1", C.filterLabeled], ["0", C.filterUnlabeled]];
+  const btns = opts.map(([k, t]) => h("button", {
+    class: "btn" + (k === mode ? " on" : ""),
+    onclick: () => { mode = k; btns.forEach((b, i) => b.classList.toggle("on", opts[i][0] === k)); reload(); },
+  }, t));
+  box.append(stats,
+    h("div", { class: "bar" }, btns, h("a", { class: "btn", href: "/api/captchas/export.csv" }, C.exportCsv)),
+    holder);
+  async function reload() {
+
+    holder.replaceChildren();
+    const grid = h("div", { class: "cgrid" });
+    holder.append(grid);
+    let before = null, first = true;
+    const note = h("div", { class: "muted" });
+    const more = h("button", { class: "btn", hidden: true, onclick: () => load() }, L.showMore);
+    holder.append(more, note);
+    async function load() {
+      more.disabled = true;
+      try {
+        const rows = await api(`/api/captchas?limit=24${mode ? `&labeled=${mode}` : ""}${before ? `&before=${before}` : ""}`);
+        if (rows.length) before = rows[rows.length - 1].id;
+        if (first && !rows.length) note.textContent = C.empty;
+        rows.forEach(r => grid.append(captchaCard(r)));
+        more.hidden = rows.length < 24;
+        if (!first && rows.length < 24) note.textContent = L.noMore;
+        first = false;
+      } catch (e) { note.textContent = L.loadError + e.message; }
+      more.disabled = false;
+    }
+    await load();
+  }
+  await reload();
+}
+
+// ---------- technical (admin) ----------
+async function tabTech(box) {
+  const T = L.tech;
+  box.append(h("h2", {}, T.title));
+  if (!state.run) { box.append(h("div", { class: "muted" }, T.pick)); return; }
+  box.append(h("div", { class: "bar" },
+    h("strong", {}, `${L.activity.run} ${nf(state.run)}`),
+
+    ["steps", "log"].map(k => h("button", {
+      class: "btn" + (state.techSub === k ? " on" : ""),
+      onclick: () => { state.techSub = k; show("tech"); },
+    }, T.tabs[k]))));
+  if (state.techSub === "log") {
+    const d = await api(`/api/runs/${state.run}/log`);
+    box.append(d.text ? h("pre", {}, d.text) : h("div", { class: "muted" }, T.noLog));
+    return;
+  }
+  const d = await api(`/api/runs/${state.run}`);
+  if (d.run.error) box.append(h("div", { class: "err", dir: "auto" }, T.error + d.run.error));
+  if (!d.steps.length) { box.append(h("div", { class: "muted" }, T.noSteps)); return; }
+  box.append(h("div", { class: "scroll" }, h("table", {},
+    h("thead", {}, h("tr", {}, T.cols.map(t => h("th", {}, t)))),
+    h("tbody", {}, d.steps.map(s => h("tr", {},
+      h("td", {}, fmt(s.ts)),
+      h("td", { dir: "ltr" }, s.step),
+      h("td", { dir: "auto" }, s.detail || "")))))));
+}
+
+
+// ---------- visual theme preferences ----------
+function getTheme() {
+  try {
+    const saved = localStorage.getItem("dashboard-theme");
+    return ["light", "dark", "system"].includes(saved) ? saved : "system";
+  } catch { return "system"; }
+}
+function applyTheme(theme) {
+  if (!["light", "dark", "system"].includes(theme)) theme = "system";
+  document.documentElement.setAttribute("data-theme", theme);
+  try { localStorage.setItem("dashboard-theme", theme); } catch {}
+  if (ui.theme && ui.theme.value !== theme) ui.theme.value = theme;
+}
+
+// ---------- shell ----------
+const tabs = {
+  overview: tabOverview, activity: tabActivity, history: tabHistory,
+  records: tabRecords, files: tabFiles, captchas: tabCaptchas, tech: tabTech,
+};
+const adminTabs = new Set(["captchas", "tech"]);
+const viewerHidden = new Set(["activity", "history", "accounting"]);
+
+async function show(tab) {
+  if (state.role !== "admin" && viewerHidden.has(tab)) return;
+  state.tab = tab;
+  try { history.replaceState(null, "", "#" + tab); } catch {}
+  document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.tab === tab));
+  main.replaceChildren();
+  try { await tabs[tab](main); }
+
+  catch (e) { main.replaceChildren(h("div", { class: "err" }, L.loadError + e.message)); }
+}
+
+const ui = {};
+function buildHeader() {
+  const tools = document.getElementById("tools");
+  ui.role = h("span", { class: "badge" }, state.role === "admin" ? L.roleAdmin : L.roleViewer);
+  ui.live = h("span", { class: "badge live", hidden: true }, L.live);
+  ui.ocr = h("span", { class: "badge", hidden: true });
+  ui.start = h("button", { class: "btn primary", hidden: state.role !== "admin", onclick: startRun }, L.startRun);
+  ui.stop = h("button", { class: "btn danger", hidden: true, onclick: stopRun }, L.stopRun);
+  ui.logout = h("button", { class: "btn", onclick: logout }, L.login.logout);
+  ui.theme = h("select", {
+    class: "theme-select",
+    "aria-label": "انتخاب پوسته داشبورد",
+    title: "انتخاب پوسته داشبورد",
+    onchange: e => applyTheme(e.target.value)
+  },
+    h("option", { value: "system" }, "تم سیستم"),
+    h("option", { value: "light" }, "روشن"),
+    h("option", { value: "dark" }, "تیره")
+  );
+  ui.theme.value = getTheme();
+  tools.append(ui.live, ui.ocr, ui.start, ui.stop, ui.role, ui.theme, ui.logout);
+
+}
+
+async function startRun() {
+  if (!confirm(L.confirmStart)) return;
+  try { await api("/api/runs/start", { method: "POST" }); await tick(); }
+  catch (e) { alert(L.loadError + e.message); }
+}
+
+async function stopRun() {
+  const id = ui.stop.dataset.run;
+  if (!id || !confirm(L.confirmStop)) return;
+  try { await api(`/api/runs/${id}/stop`, { method: "POST" }); await tick(); }
+  catch (e) { alert(L.loadError + e.message); }
+}
+
+async function tick() {
+  try {
+    const s = await api("/api/summary");
+    state.summary = s;
+    ui.live.hidden = !s.running;
+
+    ui.start.disabled = s.running;
+    ui.stop.hidden = !(state.role === "admin" && s.running);
+    if (s.lastRun && s.lastRun.status === "running") ui.stop.dataset.run = s.lastRun.id;
+    const sig = `${s.running}:${s.lastRun ? s.lastRun.id + s.lastRun.status : ""}`;
+    if (state.sig !== undefined && state.sig !== sig) {
+      const wasRunning = /running$/.test(state.sig);
+      const nowRunning = !!(s.lastRun && s.lastRun.status === "running");
+      const finished = wasRunning && !nowRunning;
+      state.sig = sig;
+      if (finished) window.dispatchEvent(new CustomEvent("run-finished"));
+      if (state.tab === "overview" || (finished && ["records", "notices", "files", "accounting"].includes(state.tab))) await show(state.tab);
+    }
+    state.sig = sig;
+  } catch {}
+  if (state.role === "admin") {
+    try {
+      const o = await api("/api/ocr-health");
+      ui.ocr.hidden = false;
+      ui.ocr.textContent = o.up ? L.ocrUp : L.ocrDown;
+      ui.ocr.className = "badge " + (o.up ? "live" : "bad");
+    } catch {}
+  }
+}
+
+(async function init() {
+  document.title = L.title;
+  document.getElementById("title").textContent = L.title;
+  const dlg = document.getElementById("viewer");
+  const closeBtn = document.getElementById("viewerClose");
+  closeBtn.textContent = L.close;
+  closeBtn.addEventListener("click", () => dlg.close());
+  try { state.role = (await api("/api/me")).role; }
+  catch (e) { main.append(h("div", { class: "err" }, L.loadError + e.message)); return; }
+  buildHeader();
+  if (state.role === "admin") {
+    setInterval(flowRefresh, 2000);
+    let pending = false;
+    new MutationObserver(() => {
+      if (pending) return;
+      const on = document.querySelector("#nav button.on");
+      if (on && on.dataset.tab === "overview" && !document.getElementById("flow-phases")) {
+        pending = true;
+        setTimeout(() => {
+          if (!document.getElementById("flow-phases")) { main.prepend(flowBox()); flowRefresh(); }
+          pending = false;
+        }, 300);
+      }
+    }).observe(main, { childList: true });
+  }
+  const nav = document.getElementById("nav");
+  Object.keys(tabs).filter(t => state.role === "admin" || (!adminTabs.has(t) && !viewerHidden.has(t))).forEach(t => {
+    nav.append(h("button", { "data-tab": t, onclick: () => show(t) }, L.tabs[t]));
+  });
+  await tick();
+  const want = decodeURIComponent((location.hash || "").slice(1));
+  const known = [...document.querySelectorAll("#nav button")].some(b => b.dataset.tab === want);
+  await show(known ? want : "overview");
+  setInterval(tick, 5000);
+
+})();
+</script>
+<script src="/invoices-tab.js"></script>
+<script src="/panel.js"></script>
+<script src="/notices-badge.js"></script>
+<script src="/invoices-badge.js"></script>
+<script src="/runs-tab.js"></script>
+<script src="/notices-tab.js"></script>
+<script src="/accounting-overview.js"></script>
+</body>
+</html>

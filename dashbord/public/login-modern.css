@@ -1,0 +1,13 @@
+:root{--bg:#070b16;--card:#111827;--line:#2a3a52;--text:#f1f5f9;--muted:#b6c2d4;--accent:#8b93ff;--accent2:#c08bff;--on-accent:#0a0a1c;--bad:#ff6b8a;--bad-bg:#3b1620;color-scheme:dark}
+body{background:var(--bg);overflow:hidden;position:relative}
+body::before,body::after{content:"";position:fixed;z-index:-1;border-radius:50%;filter:blur(90px);opacity:.55;animation:mvfloat 16s ease-in-out infinite alternate}
+body::before{width:520px;height:520px;left:-120px;top:-120px;background:radial-gradient(circle,#5b63ff,transparent 70%)}
+body::after{width:480px;height:480px;right:-100px;bottom:-120px;background:radial-gradient(circle,#b45bff,transparent 70%);animation-delay:-6s}
+@keyframes mvfloat{from{transform:translate(0,0) scale(1)}to{transform:translate(70px,50px) scale(1.15)}}
+form.box{backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);box-shadow:0 30px 80px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.04) inset}
+.in input{transition:border-color .25s,box-shadow .25s,background .25s}
+.in input:focus{box-shadow:0 0 0 4px rgba(139,147,255,.22),0 0 24px rgba(139,147,255,.25)}
+#b{transition:transform .2s,box-shadow .25s,filter .25s}
+#b:hover{transform:translateY(-2px);box-shadow:0 12px 34px rgba(139,147,255,.45);filter:brightness(1.08)}
+#b:active{transform:translateY(0)}
+@media (prefers-reduced-motion:reduce){body::before,body::after{animation:none}}
