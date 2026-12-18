@@ -1,4 +1,0 @@
-VIEWER_USER=viewer
-VIEWER_PASS=change-me
-DASHBOARD_URL=http://127.0.0.1:3000
-
